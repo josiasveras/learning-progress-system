@@ -15,7 +15,7 @@ public class StudySession {
     @Id
     @Column(name = "study_session_id", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private final Long id;
+    private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id", nullable = false)
@@ -40,6 +40,9 @@ public class StudySession {
 
     @Column(name = "study_session_created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    public StudySession() {
+    }
 
     public StudySession(Long id, Task task, Date date, Integer durationMinutes, Comprehension comprehension, Difficulty difficulty, String note, LocalDateTime createdAt) {
         this.id = id;
