@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @Service
 public class StudySessionService {
 
@@ -37,5 +39,13 @@ public class StudySessionService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Study Session with ID " + id + " not found."));
 
         return toStudySessionResponse(studySession);
+    }
+
+    public List<StudySessionResponse> getStudySessions() {
+        List<StudySession> studySessions = studySessionRepository.findAll();
+
+        return studySessions.stream()
+                .map(this::toStudySessionResponse)
+                .toList();
     }
 }
