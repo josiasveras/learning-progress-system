@@ -2,6 +2,8 @@ package com.app.lps.studysession;
 
 import com.app.lps.goal.GoalService;
 import com.app.lps.goal.TaskSummaryResponse;
+import com.app.lps.task.Task;
+import com.app.lps.task.TaskRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,10 +15,12 @@ public class StudySessionService {
 
     private final StudySessionRepository studySessionRepository;
     private final GoalService goalService;
+    private final TaskRepository taskRepository;
 
-    public StudySessionService(StudySessionRepository studySessionRepository, GoalService goalService) {
+    public StudySessionService(StudySessionRepository studySessionRepository, GoalService goalService, TaskRepository taskRepository) {
         this.studySessionRepository = studySessionRepository;
         this.goalService = goalService;
+        this.taskRepository = taskRepository;
     }
 
     private StudySessionResponse toStudySessionResponse(StudySession studySession) {
@@ -47,5 +51,16 @@ public class StudySessionService {
         return studySessions.stream()
                 .map(this::toStudySessionResponse)
                 .toList();
+    }
+
+    public StudySessionResponse createStudySession(StudySessionRequest studySessionRequest) {
+        Task task = taskRepository.findById(studySessionRequest.taskId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task with ID " + studySessionRequest.taskId() + " not found."));
+
+        StudySession studySession = new StudySession(task, studySessionRequest.date(), studySessionRequest.durationMinutes(), studySessionRequest.comprehension(), studySessionRequest.difficulty(), studySessionRequest.note());
+
+        StudySession savedStudySession = studySessionRepository.save(studySession);
+
+        return toStudySessionResponse(savedStudySession);
     }
 }
