@@ -20,7 +20,7 @@ public class GoalService {
         this.taskRepository = taskRepository;
     }
 
-    private TaskSummaryResponse toTaskSummaryResponse(Task task) {
+    public TaskSummaryResponse toTaskSummaryResponse(Task task) {
         if (task == null) {
             return null;
         }
