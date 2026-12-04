@@ -1,11 +1,11 @@
 package com.app.lps.studysession;
 
-import com.app.lps.goal.GoalService;
-import com.app.lps.goal.TaskSummaryResponse;
+import com.app.lps.goal.*;
 import com.app.lps.task.Task;
 import com.app.lps.task.TaskRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -62,5 +62,36 @@ public class StudySessionService {
         StudySession savedStudySession = studySessionRepository.save(studySession);
 
         return toStudySessionResponse(savedStudySession);
+    }
+
+    @Transactional
+    public StudySessionResponse updateStudySessionPartiallyById(Long id, StudySessionRequest studySessionRequest) {
+        StudySession studySession = studySessionRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Study Session with ID " + id + " not found."));
+
+        if (studySessionRequest.taskId() != null) {
+            Task task = taskRepository.findById(studySessionRequest.taskId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task with ID " + studySessionRequest.taskId() + " not found."));
+            studySession.setTask(task);
+        }
+        if (studySessionRequest.date() != null) {
+            studySession.setDate(studySessionRequest.date());
+        }
+        if (studySessionRequest.durationMinutes() != null) {
+            studySession.setDurationMinutes(studySessionRequest.durationMinutes());
+        }
+        if (studySessionRequest.comprehension() != null) {
+            studySession.setComprehension(studySessionRequest.comprehension());
+        }
+        if (studySessionRequest.difficulty() != null) {
+            studySession.setDifficulty(studySessionRequest.difficulty());
+        }
+        if (studySessionRequest.note() != null) {
+            studySession.setNote(studySessionRequest.note());
+        }
+
+        StudySession updatedStudySession = studySessionRepository.save(studySession);
+
+        return toStudySessionResponse(updatedStudySession);
     }
 }

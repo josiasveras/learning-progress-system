@@ -40,4 +40,11 @@ public class StudySessionController {
                 .toUri();
         return ResponseEntity.created(uri).body(studySessionResponse);
     }
+
+    @PatchMapping("/v1/study-sessions/{id}")
+    public ResponseEntity<StudySessionResponse> updateStudySessionPartiallyById(@PathVariable Long id, @RequestBody StudySessionRequest studySessionRequest) {
+        StudySessionResponse studySessionResponse = studySessionService.updateStudySessionPartiallyById(id, studySessionRequest);
+        return ResponseEntity.ok(studySessionResponse);
+
+    }
 }
