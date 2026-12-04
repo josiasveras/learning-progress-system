@@ -47,4 +47,10 @@ public class StudySessionController {
         return ResponseEntity.ok(studySessionResponse);
 
     }
+
+    @DeleteMapping("/v1/study-sessions/{id}")
+    public ResponseEntity<Void> deleteStudySessionById(@PathVariable Long id) {
+        studySessionService.deleteStudySessionById(id);
+        return ResponseEntity.noContent().build();
+    }
 }

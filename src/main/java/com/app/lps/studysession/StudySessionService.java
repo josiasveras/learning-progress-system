@@ -94,4 +94,12 @@ public class StudySessionService {
 
         return toStudySessionResponse(updatedStudySession);
     }
+
+    public void deleteStudySessionById(Long id) {
+        if (!studySessionRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Study Session with ID " + id + " not found.");
+        }
+
+        studySessionRepository.deleteById(id);
+    }
 }
