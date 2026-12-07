@@ -1,6 +1,7 @@
 package com.app.lps.task;
 
 import com.app.lps.enums.Difficulty;
+import com.app.lps.enums.Priority;
 import com.app.lps.enums.Status;
 import com.app.lps.goal.GoalSummaryResponse;
 
@@ -21,5 +22,8 @@ public record TaskResponse(
         String contentLink,
         String note,
         String category,
-        Integer module
+        Integer module,
+        Priority priority,
+        Integer plannedPomodoros
+
 ) {}

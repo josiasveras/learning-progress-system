@@ -1,6 +1,7 @@
 package com.app.lps.task;
 
 import com.app.lps.enums.Difficulty;
+import com.app.lps.enums.Priority;
 import com.app.lps.enums.Status;
 import com.app.lps.goal.Goal;
 import jakarta.persistence.*;
@@ -61,10 +62,17 @@ public class Task {
     @Column(name = "task_module")
     private Integer module;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "task_priority", nullable = false)
+    private Priority priority = Priority.MEDIUM;
+
+    @Column(name = "task_planned_pomodoros", nullable = false)
+    private Integer plannedPomodoros;
+
     public Task() {
     }
 
-    public Task(Long id, Goal goal, Integer number, String title, String description, Status status, LocalDateTime startDate, LocalDateTime dueDate, LocalDateTime completedDate, Difficulty difficulty, LocalDateTime createdAt, String contentLink, String note, String category, Integer module) {
+    public Task(Long id, Goal goal, Integer number, String title, String description, Status status, LocalDateTime startDate, LocalDateTime dueDate, LocalDateTime completedDate, Difficulty difficulty, LocalDateTime createdAt, String contentLink, String note, String category, Integer module, Priority priority, Integer plannedPomodoros) {
         this.id = id;
         this.goal = goal;
         this.number = number;
@@ -80,9 +88,11 @@ public class Task {
         this.note = note;
         this.category = category;
         this.module = module;
+        this.priority = priority;
+        this.plannedPomodoros = plannedPomodoros;
     }
 
-    public Task(Goal goal, Integer number, String title, String description, Status status, LocalDateTime startDate, LocalDateTime dueDate, LocalDateTime completedDate, Difficulty difficulty, String contentLink, String note, String category, Integer module) {
+    public Task(Goal goal, Integer number, String title, String description, Status status, LocalDateTime startDate, LocalDateTime dueDate, LocalDateTime completedDate, Difficulty difficulty, String contentLink, String note, String category, Integer module, Priority priority, Integer plannedPomodoros) {
         this.goal = goal;
         this.number = number;
         this.title = title;
@@ -96,6 +106,8 @@ public class Task {
         this.note = note;
         this.category = category;
         this.module = module;
+        this.priority = priority;
+        this.plannedPomodoros = plannedPomodoros;
     }
 
     public Long getId() {
@@ -216,5 +228,21 @@ public class Task {
 
     public void setModule(Integer module) {
         this.module = module;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Priority priority) {
+        this.priority = priority;
+    }
+
+    public Integer getPlannedPomodoros() {
+        return plannedPomodoros;
+    }
+
+    public void setPlannedPomodoros(Integer plannedPomodoros) {
+        this.plannedPomodoros = plannedPomodoros;
     }
 }
