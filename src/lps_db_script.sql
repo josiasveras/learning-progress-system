@@ -16,7 +16,7 @@ CREATE TABLE goals (
     goal_target_date DATE NULL,
     start_task_id BIGINT NULL,  -- Optional during creation to prevent logical deadlocks
     target_task_id BIGINT NULL, -- Optional during creation to prevent logical deadlocks
-    goal_status VARCHAR(50) NOT NULL DEFAULT 'PLANNED',
+    goal_status ENUM('PLANNED','IN_PROGRESS','PAUSED','COMPLETED','CANCELLED') NOT NULL DEFAULT 'PLANNED',
     goal_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -27,16 +27,18 @@ CREATE TABLE tasks (
     task_number INT NOT NULL,
     task_title TEXT NOT NULL,
     task_description TEXT NULL,
-    task_status VARCHAR(50) NOT NULL DEFAULT 'PLANNED',
+    task_status ENUM('PLANNED','IN_PROGRESS','PAUSED','COMPLETED','CANCELLED') NOT NULL DEFAULT 'PLANNED',
     task_start_date DATETIME NULL,
     task_due_date DATETIME NULL,
     task_completed_date DATETIME NULL,
-    task_difficulty VARCHAR(50) NOT NULL DEFAULT 'MODERATE',
+    task_difficulty ENUM('VERY_EASY','EASY','MODERATE','DIFFICULT','VERY_DIFFICULT') NOT NULL DEFAULT 'MODERATE',
     task_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     task_content_link VARCHAR(2048) NULL,
 	task_note TEXT NULL,
     task_category VARCHAR(255) NULL,
     task_module INT NULL,
+    task_priority ENUM('HIGH', 'MEDIUM', 'LOW') NOT NULL DEFAULT 'MEDIUM',
+    task_planned_pomodoros INT UNSIGNED NOT NULL DEFAULT 2,
     
     CONSTRAINT fk_tasks_goal_id  
         FOREIGN KEY (goal_id) 
@@ -63,8 +65,8 @@ CREATE TABLE study_sessions (
     task_id BIGINT NOT NULL,
     study_session_date DATE NULL,
     study_session_duration_minutes INT NOT NULL,
-    study_session_comprehension VARCHAR(50) NOT NULL DEFAULT 'AVERAGE',
-    study_session_difficulty VARCHAR(50) NOT NULL DEFAULT 'MODERATE',
+    study_session_comprehension ENUM('VERY_LOW','LOW','AVERAGE','GOOD','VERY_GOOD') NOT NULL DEFAULT 'AVERAGE',
+    study_session_difficulty ENUM('VERY_EASY','EASY','MODERATE','DIFFICULT','VERY_DIFFICULT') NOT NULL DEFAULT 'MODERATE',
     study_session_note TEXT NULL,
     study_session_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     
