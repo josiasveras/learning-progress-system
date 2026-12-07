@@ -1,6 +1,7 @@
 package com.app.lps.task;
 
 import com.app.lps.enums.Difficulty;
+import com.app.lps.enums.Priority;
 import com.app.lps.enums.Status;
 
 import java.time.LocalDateTime;
@@ -18,5 +19,7 @@ public record TaskRequest(
         String contentLink,
         String note,
         String category,
-        Integer module
+        Integer module,
+        Priority priority,
+        Integer plannedPomodoros
 ) { }

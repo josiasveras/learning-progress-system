@@ -50,7 +50,9 @@ public class TaskService {
                 task.getContentLink(),
                 task.getNote(),
                 task.getCategory(),
-                task.getModule()
+                task.getModule(),
+                task.getPriority(),
+                task.getPlannedPomodoros()
         );
     }
 
@@ -73,7 +75,7 @@ public class TaskService {
         Goal goal = goalRepository.findById(taskRequest.goalId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal with ID " + taskRequest.goalId() + " not found."));
 
-        Task task = new Task(goal, taskRequest.number(), taskRequest.title(), taskRequest.description(), taskRequest.status(), taskRequest.startDate(), taskRequest.dueDate(), taskRequest.completedDate(), taskRequest.difficulty(), taskRequest.contentLink(), taskRequest.note(), taskRequest.category(), taskRequest.module());
+        Task task = new Task(goal, taskRequest.number(), taskRequest.title(), taskRequest.description(), taskRequest.status(), taskRequest.startDate(), taskRequest.dueDate(), taskRequest.completedDate(), taskRequest.difficulty(), taskRequest.contentLink(), taskRequest.note(), taskRequest.category(), taskRequest.module(), taskRequest.priority(), taskRequest.plannedPomodoros());
 
         Task savedTask = taskRepository.save(task);
 
@@ -109,6 +111,8 @@ public class TaskService {
         task.setNote(taskRequest.note());
         task.setCategory(taskRequest.category());
         task.setModule(taskRequest.module());
+        task.setPriority(taskRequest.priority());
+        task.setPlannedPomodoros(taskRequest.plannedPomodoros());
 
         Task updatedTask = taskRepository.save(task);
 
@@ -160,6 +164,12 @@ public class TaskService {
         }
         if (taskRequest.module() != null) {
             task.setModule(taskRequest.module());
+        }
+        if (taskRequest.priority() != null) {
+            task.setPriority(taskRequest.priority());
+        }
+        if (taskRequest.plannedPomodoros() != null) {
+            task.setPlannedPomodoros(taskRequest.plannedPomodoros());
         }
 
         Task updatedTask = taskRepository.save(task);
