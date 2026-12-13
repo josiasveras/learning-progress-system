@@ -76,4 +76,66 @@ CREATE TABLE study_sessions (
         ON DELETE CASCADE -- If a task is deleted, its study sessions are also deleted (optional)
 );
 
+-- 5. Create the "questions", "question_options" and "answers" tables
+CREATE TABLE questions (
+question_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+question_text TEXT NOT NULL,
+question_correct_answer VARCHAR(255) NOT NULL,
+question_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE question_options (
+question_option_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+question_id BIGINT NOT NULL,
+question_option_value VARCHAR(255) NOT NULL,
+question_option_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+CONSTRAINT fk_question_options_question_id
+        FOREIGN KEY (question_id) 
+        REFERENCES questions(question_id) 
+		ON DELETE CASCADE -- If a question is deleted, its options are also deleted (optional)
+);
+
+CREATE TABLE answers (
+answer_id  BIGINT AUTO_INCREMENT PRIMARY KEY,
+question_id BIGINT NOT NULL,
+answer_correct BIT NOT NULL,
+answer_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 6. Create the "ire_analysis" table
+CREATE TABLE ire_analysis (
+ire_analysis_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+question_id BIGINT NOT NULL,
+identify TEXT NOT NULL,
+relate TEXT NOT NULL,
+eliminate TEXT NOT NULL,
+errorType TEXT NOT NULL,
+notes TEXT NOT NULL,
+
+CONSTRAINT fk_ire_analysis_question_id
+        FOREIGN KEY (question_id) 
+        REFERENCES questions(question_id) 
+		ON DELETE CASCADE -- If a question is deleted, its ire analysis are also deleted (optional)
+);
+
+-- 7. Create the "users" table
+CREATE TABLE users (
+user_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+goal_id BIGINT NOT NULL,
+question_id BIGINT NOT NULL,
+user_name VARCHAR(255) NOT NULL,
+user_email VARCHAR(255) NOT NULL,
+user_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+CONSTRAINT fk_users_goal_id  
+        FOREIGN KEY (goal_id) 
+        REFERENCES goals(goal_id) 
+		ON DELETE CASCADE, -- If a goal is deleted, its users are also deleted (optional)
+        
+CONSTRAINT fk_users_question_id
+        FOREIGN KEY (question_id) 
+        REFERENCES questions(question_id) 
+		ON DELETE CASCADE -- If a question is deleted, its users are also deleted (optional)
+);
 
