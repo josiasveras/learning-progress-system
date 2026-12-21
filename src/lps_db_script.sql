@@ -37,6 +37,7 @@ CREATE TABLE tasks (
 	task_note TEXT NULL,
     task_category VARCHAR(255) NULL,
     task_module INT NULL,
+    task_module_content_link VARCHAR(2048) NULL,
     task_priority ENUM('HIGH', 'MEDIUM', 'LOW') NOT NULL DEFAULT 'MEDIUM',
     task_planned_pomodoros INT UNSIGNED NOT NULL DEFAULT 2,
     
