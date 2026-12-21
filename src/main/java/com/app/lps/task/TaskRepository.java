@@ -23,7 +23,7 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             value = """
                     SELECT
                         COUNT(*) AS completedTasks,
-                        MIN(task_start_date) AS firstStartDate,
+                        MIN(task_start_date) AS firstCompletedStartDate,
                         MAX(task_completed_date) AS lastCompletedDate
                     FROM tasks
                     WHERE goal_id = :goalId

@@ -47,8 +47,8 @@ public class MetricsService {
         }
 
         LocalDate lastCompletedDate = projection.getLastCompletedDate().toLocalDate();
-        LocalDate startDate = projection.getFirstStartDate() != null
-                ? projection.getFirstStartDate().toLocalDate()
+        LocalDate startDate = projection.getFirstCompletedStartDate() != null
+                ? projection.getFirstCompletedStartDate().toLocalDate()
                 : lastCompletedDate;
 
         if (startDate.isAfter(lastCompletedDate)) {
