@@ -17,7 +17,12 @@ public class MetricsController {
     }
 
     @GetMapping("/v1/goals/{goalId}/metrics/progress")
-    public ResponseEntity<MetricsResponse> getGoalProgress(@PathVariable Long goalId) {
+    public ResponseEntity<MetricsTaskProgressResponse> getGoalProgress(@PathVariable Long goalId) {
         return ResponseEntity.ok(metricsService.getGoalProgress(goalId));
+    }
+
+    @GetMapping("/v1/goals/{goalId}/metrics/pace")
+    public ResponseEntity<MetricsTaskPaceResponse> getGoalPace(@PathVariable Long goalId) {
+        return ResponseEntity.ok(metricsService.getGoalPace(goalId));
     }
 }
