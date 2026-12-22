@@ -1,10 +1,10 @@
 package com.app.lps.metrics;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.DayOfWeek;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/lps/api")
@@ -22,7 +22,7 @@ public class MetricsController {
     }
 
     @GetMapping("/v1/goals/{goalId}/metrics/pace")
-    public ResponseEntity<MetricsTaskPaceResponse> getGoalPace(@PathVariable Long goalId) {
-        return ResponseEntity.ok(metricsService.getGoalPace(goalId));
+    public ResponseEntity<MetricsTaskPaceResponse> getGoalPace(@PathVariable Long goalId, @RequestParam(required = false) Set<DayOfWeek> offDays) {
+        return ResponseEntity.ok(metricsService.getGoalPace(goalId, offDays));
     }
 }

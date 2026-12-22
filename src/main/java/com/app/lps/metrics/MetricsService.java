@@ -36,7 +36,7 @@ public class MetricsService {
         return MetricsTaskProgressResponse.of(goalId, completed, total);
     }
 
-    public MetricsTaskPaceResponse getGoalPace(Long goalId) {
+    public MetricsTaskPaceResponse getGoalPace(Long goalId, Set<DayOfWeek> offDays) {
         TaskPaceProjection projection = taskRepository.findPaceMetricsByGoalId(goalId);
 
         long completedTasks = projection != null && projection.getCompletedTasks() != null
@@ -55,7 +55,7 @@ public class MetricsService {
             startDate = lastCompletedDate;
         }
 
-        long studyDays = StudyCalendar.countStudyDaysInclusive(startDate, lastCompletedDate, DEFAULT_OFF_DAYS);
+        long studyDays = StudyCalendar.countStudyDaysInclusive(startDate, lastCompletedDate, offDays != null ? offDays : DEFAULT_OFF_DAYS);
 
         BigDecimal pace = studyDays > 0L
                 ? BigDecimal.valueOf(completedTasks)
