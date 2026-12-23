@@ -43,26 +43,43 @@ public class MetricsService {
                 ? projection.getCompletedTasks()
                 : 0L;
         if (completedTasks == 0L || projection.getLastCompletedDate() == null) {
-            return new MetricsTaskPaceResponse(goalId, 0L, 0L, BigDecimal.ZERO, null, null);
+            return new MetricsTaskPaceResponse(
+                    goalId,
+                    new MetricsTaskPaceResponse.ActualPace(
+                            0L,
+                            0L,
+                            BigDecimal.ZERO,
+                            null,
+                            null
+                    )
+            );
         }
 
-        LocalDate lastCompletedDate = projection.getLastCompletedDate().toLocalDate();
-        LocalDate startDate = projection.getFirstCompletedStartDate() != null
+        LocalDate actualEndDate = projection.getLastCompletedDate().toLocalDate();
+        LocalDate actualStartDate = projection.getFirstCompletedStartDate() != null
                 ? projection.getFirstCompletedStartDate().toLocalDate()
-                : lastCompletedDate;
+                : actualEndDate;
 
-        if (startDate.isAfter(lastCompletedDate)) {
-            startDate = lastCompletedDate;
+        if (actualStartDate.isAfter(actualEndDate)) {
+            actualStartDate = actualEndDate;
         }
 
-        long studyDays = StudyCalendar.countStudyDaysInclusive(startDate, lastCompletedDate, offDays != null ? offDays : DEFAULT_OFF_DAYS);
+        long actualStudyDays = StudyCalendar.countStudyDaysInclusive(actualStartDate, actualEndDate, offDays != null ? offDays : DEFAULT_OFF_DAYS);
 
-        BigDecimal pace = studyDays > 0L
+        BigDecimal actualPace = actualStudyDays > 0L
                 ? BigDecimal.valueOf(completedTasks)
-                .divide(BigDecimal.valueOf(studyDays), 2, RoundingMode.HALF_UP)
+                .divide(BigDecimal.valueOf(actualStudyDays), 2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
-        return new MetricsTaskPaceResponse(goalId, completedTasks, studyDays, pace, startDate, lastCompletedDate);
+        MetricsTaskPaceResponse.ActualPace actual = new MetricsTaskPaceResponse.ActualPace(
+                completedTasks,
+                actualStudyDays,
+                actualPace,
+                actualStartDate,
+                actualEndDate
+        );
+
+        return new MetricsTaskPaceResponse(goalId, actual);
 
     }
 }
