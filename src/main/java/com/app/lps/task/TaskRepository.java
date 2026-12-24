@@ -31,5 +31,22 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
                     """,
             nativeQuery = true
     )
-    TaskPaceProjection findPaceMetricsByGoalId(@Param("goalId") Long goalId);
+    TaskPaceProjection findActualPaceMetricsByGoalId(@Param("goalId") Long goalId);
+
+    @Query(
+            value = """
+                    SELECT
+                        COUNT(t.task_id) AS pendingTasks,
+                        MIN(t.task_start_date) AS firstPendingTaskStartDate,
+                        g.goal_target_date AS goalTargetEndDate
+                    FROM goals g
+                    LEFT JOIN tasks t
+                        ON t.goal_id = g.goal_id
+                       AND t.task_status NOT IN ('COMPLETED', 'CANCELLED')
+                    WHERE g.goal_id = :goalId
+                    GROUP BY g.goal_id, g.goal_target_date
+                    """,
+            nativeQuery = true
+    )
+    TaskPaceProjection findRequiredPaceMetricsByGoalId(@Param("goalId") Long goalId);
 }
