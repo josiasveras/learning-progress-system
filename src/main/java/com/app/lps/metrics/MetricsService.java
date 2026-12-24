@@ -51,16 +51,13 @@ public class MetricsService {
                 ? actualPaceProjection.getCompletedTasks()
                 : 0L;
         if (completedTasks == 0L || actualPaceProjection.getLastCompletedDate() == null) {
-            return new MetricsTaskPaceResponse(
-                    goalId,
-                    new MetricsTaskPaceResponse.ActualPace(
-                            0L,
-                            0L,
-                            BigDecimal.ZERO,
-                            null,
-                            null
-                    )
-            ).actual();
+            return new MetricsTaskPaceResponse.ActualPace(
+                    0L,
+                    0L,
+                    BigDecimal.ZERO,
+                    null,
+                    null
+            );
         }
 
         LocalDate actualEndDate = actualPaceProjection.getLastCompletedDate().toLocalDate();
