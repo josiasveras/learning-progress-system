@@ -37,12 +37,12 @@ public class MetricsService {
     }
 
     public MetricsTaskPaceResponse getGoalPace(Long goalId, Set<DayOfWeek> offDays) {
-        TaskPaceProjection projection = taskRepository.findPaceMetricsByGoalId(goalId);
+        TaskPaceProjection actualPaceProjection = taskRepository.findActualPaceMetricsByGoalId(goalId);
 
-        long completedTasks = projection != null && projection.getCompletedTasks() != null
-                ? projection.getCompletedTasks()
+        long completedTasks = actualPaceProjection != null && actualPaceProjection.getCompletedTasks() != null
+                ? actualPaceProjection.getCompletedTasks()
                 : 0L;
-        if (completedTasks == 0L || projection.getLastCompletedDate() == null) {
+        if (completedTasks == 0L || actualPaceProjection.getLastCompletedDate() == null) {
             return new MetricsTaskPaceResponse(
                     goalId,
                     new MetricsTaskPaceResponse.ActualPace(
@@ -55,9 +55,9 @@ public class MetricsService {
             );
         }
 
-        LocalDate actualEndDate = projection.getLastCompletedDate().toLocalDate();
-        LocalDate actualStartDate = projection.getFirstCompletedStartDate() != null
-                ? projection.getFirstCompletedStartDate().toLocalDate()
+        LocalDate actualEndDate = actualPaceProjection.getLastCompletedDate().toLocalDate();
+        LocalDate actualStartDate = actualPaceProjection.getFirstCompletedStartDate() != null
+                ? actualPaceProjection.getFirstCompletedStartDate().toLocalDate()
                 : actualEndDate;
 
         if (actualStartDate.isAfter(actualEndDate)) {

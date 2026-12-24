@@ -31,5 +31,5 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
                     """,
             nativeQuery = true
     )
-    TaskPaceProjection findPaceMetricsByGoalId(@Param("goalId") Long goalId);
+    TaskPaceProjection findActualPaceMetricsByGoalId(@Param("goalId") Long goalId);
 }
