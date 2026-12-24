@@ -5,12 +5,19 @@ import java.time.LocalDate;
 
 public record MetricsTaskPaceResponse(
         Long goalId,
-        //TODO: Set<DayOfWeek> appliedOffDays, (?)
-        ActualPace actual
-        //TODO: RequiredPace required
+        ActualPace actual,
+        RequiredPace required
 ) {
     public record ActualPace(
             long completedTasks,
+            long studyDays,
+            BigDecimal pace,
+            LocalDate startDate,
+            LocalDate endDate
+    ) { }
+
+    public record RequiredPace(
+            long pendingTasks,
             long studyDays,
             BigDecimal pace,
             LocalDate startDate,

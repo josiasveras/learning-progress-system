@@ -9,6 +9,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.Set;
 
 @Service
@@ -38,10 +40,12 @@ public class MetricsService {
 
     public MetricsTaskPaceResponse getGoalPace(Long goalId, Set<DayOfWeek> offDays) {
         TaskPaceProjection actualPaceProjection = taskRepository.findActualPaceMetricsByGoalId(goalId);
+        TaskPaceProjection requiredPaceProjection = taskRepository.findRequiredPaceMetricsByGoalId(goalId);
 
         MetricsTaskPaceResponse.ActualPace actual = calculateActualPace(actualPaceProjection, goalId, offDays);
+        MetricsTaskPaceResponse.RequiredPace required = calculateRequiredPace(requiredPaceProjection, goalId, offDays);
 
-        return new MetricsTaskPaceResponse(goalId, actual);
+        return new MetricsTaskPaceResponse(goalId, actual, required);
 
     }
 
@@ -62,7 +66,10 @@ public class MetricsService {
 
         LocalDate actualEndDate = actualPaceProjection.getLastCompletedDate().toLocalDate();
         LocalDate actualStartDate = actualPaceProjection.getFirstCompletedStartDate() != null
-                ? actualPaceProjection.getFirstCompletedStartDate().toLocalDate()
+                ? actualPaceProjection.getFirstCompletedStartDate()
+                .atZone(ZoneId.systemDefault())
+                .withZoneSameInstant(ZoneOffset.UTC)
+                .toLocalDate()
                 : actualEndDate;
 
         if (actualStartDate.isAfter(actualEndDate)) {
@@ -82,6 +89,49 @@ public class MetricsService {
                 actualPace,
                 actualStartDate,
                 actualEndDate
+        );
+    }
+
+    private MetricsTaskPaceResponse.RequiredPace calculateRequiredPace(TaskPaceProjection requiredPaceProjection, Long goalId, Set<DayOfWeek> offDays) {
+
+        long pendingTasks = requiredPaceProjection != null && requiredPaceProjection.getPendingTasks() != null
+                ? requiredPaceProjection.getPendingTasks()
+                : 0L;
+        if (pendingTasks == 0L || requiredPaceProjection.getGoalTargetEndDate() == null) {
+            return new MetricsTaskPaceResponse.RequiredPace(
+                    0L,
+                    0L,
+                    BigDecimal.ZERO,
+                    null,
+                    null
+            );
+        }
+
+        LocalDate requiredEndDate = requiredPaceProjection.getGoalTargetEndDate();
+        LocalDate requiredStartDate = requiredPaceProjection.getFirstPendingTaskStartDate() != null
+                ? requiredPaceProjection.getFirstPendingTaskStartDate()
+                .atZone(ZoneId.systemDefault())
+                .withZoneSameInstant(ZoneOffset.UTC)
+                .toLocalDate()
+                : requiredEndDate;
+
+        if (requiredStartDate.isAfter(requiredEndDate)) {
+            requiredStartDate = requiredEndDate;
+        }
+
+        long requiredStudyDays = StudyCalendar.countStudyDaysInclusive(requiredStartDate, requiredEndDate, offDays != null ? offDays : DEFAULT_OFF_DAYS);
+
+        BigDecimal requiredPace = requiredStudyDays > 0L
+                ? BigDecimal.valueOf(pendingTasks)
+                .divide(BigDecimal.valueOf(requiredStudyDays), 2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+
+        return new MetricsTaskPaceResponse.RequiredPace(
+                pendingTasks,
+                requiredStudyDays,
+                requiredPace,
+                requiredStartDate,
+                requiredEndDate
         );
     }
 }
