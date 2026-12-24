@@ -39,6 +39,14 @@ public class MetricsService {
     public MetricsTaskPaceResponse getGoalPace(Long goalId, Set<DayOfWeek> offDays) {
         TaskPaceProjection actualPaceProjection = taskRepository.findActualPaceMetricsByGoalId(goalId);
 
+        MetricsTaskPaceResponse.ActualPace actual = calculateActualPace(actualPaceProjection, goalId, offDays);
+
+        return new MetricsTaskPaceResponse(goalId, actual);
+
+    }
+
+    private MetricsTaskPaceResponse.ActualPace calculateActualPace(TaskPaceProjection actualPaceProjection, Long goalId, Set<DayOfWeek> offDays) {
+
         long completedTasks = actualPaceProjection != null && actualPaceProjection.getCompletedTasks() != null
                 ? actualPaceProjection.getCompletedTasks()
                 : 0L;
@@ -52,7 +60,7 @@ public class MetricsService {
                             null,
                             null
                     )
-            );
+            ).actual();
         }
 
         LocalDate actualEndDate = actualPaceProjection.getLastCompletedDate().toLocalDate();
@@ -71,15 +79,12 @@ public class MetricsService {
                 .divide(BigDecimal.valueOf(actualStudyDays), 2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
-        MetricsTaskPaceResponse.ActualPace actual = new MetricsTaskPaceResponse.ActualPace(
+        return new MetricsTaskPaceResponse.ActualPace(
                 completedTasks,
                 actualStudyDays,
                 actualPace,
                 actualStartDate,
                 actualEndDate
         );
-
-        return new MetricsTaskPaceResponse(goalId, actual);
-
     }
 }
