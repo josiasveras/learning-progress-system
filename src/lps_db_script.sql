@@ -140,3 +140,17 @@ CONSTRAINT fk_users_question_id
 		ON DELETE CASCADE -- If a question is deleted, its users are also deleted (optional)
 );
 
+CREATE TABLE goal_weekly_targets (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    goal_id         BIGINT      NOT NULL,
+    week_start_date DATE        NOT NULL,
+    target_tasks    INT         NOT NULL,
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_goal_weekly_targets_goal
+        FOREIGN KEY (goal_id) REFERENCES goals (goal_id),
+    CONSTRAINT uq_goal_week
+        UNIQUE (goal_id, week_start_date),
+    CONSTRAINT chk_goal_weekly_targets_target_tasks
+        CHECK (target_tasks > 0)
+);
