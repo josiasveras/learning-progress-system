@@ -3,7 +3,7 @@ package com.app.lps.weeklytaskgoal;
 import com.app.lps.goal.Goal;
 import jakarta.persistence.*;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "weekly_task_goals")
@@ -19,15 +19,18 @@ public class WeeklyTaskGoal {
     private Goal goal;
 
     @Column(name = "week_start_date ", nullable = false)
-    private Date weekStartDate;
+    private LocalDate weekStartDate;
 
     @Column(name = "target_tasks ", nullable = false)
     private Integer targetTasks;
 
+    @Column(name = "week_number ", nullable = false)
+    private Integer weekNumber;
+
     public WeeklyTaskGoal() {
     }
 
-    public WeeklyTaskGoal(Long id, Goal goal, Date weekStartDate, Integer targetTasks) {
+    public WeeklyTaskGoal(Long id, Goal goal, LocalDate weekStartDate, Integer targetTasks) {
         this.id = id;
         this.goal = goal;
         this.weekStartDate = weekStartDate;
@@ -46,11 +49,11 @@ public class WeeklyTaskGoal {
         this.goal = goal;
     }
 
-    public Date getWeekStartDate() {
+    public LocalDate getWeekStartDate() {
         return weekStartDate;
     }
 
-    public void setWeekStartDate(Date weekStartDate) {
+    public void setWeekStartDate(LocalDate weekStartDate) {
         this.weekStartDate = weekStartDate;
     }
 
@@ -60,5 +63,13 @@ public class WeeklyTaskGoal {
 
     public void setTargetTasks(Integer targetTasks) {
         this.targetTasks = targetTasks;
+    }
+
+    public Integer getWeekNumber() {
+        return weekNumber;
+    }
+
+    public void setWeekNumber(Integer weekNumber) {
+        this.weekNumber = weekNumber;
     }
 }
