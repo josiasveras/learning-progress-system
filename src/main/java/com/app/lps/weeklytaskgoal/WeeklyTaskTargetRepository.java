@@ -9,5 +9,7 @@ import java.util.Optional;
 @Repository
 public interface WeeklyTaskTargetRepository extends JpaRepository<WeeklyTaskTarget, Long> {
 
-    Optional<WeeklyTaskTarget> findWeeklyTaskTargetByGoalIdAndWeekStartDate(Long goalId, LocalDate weekStartDate);
+    Optional<WeeklyTaskTarget> findByGoal_IdAndWeekStartDate(Long goalId, LocalDate weekStartDate);
+
+    Optional<WeeklyTaskTarget> findTopByGoal_IdAndWeekStartDateLessThanOrderByWeekStartDateDesc(Long goalId, LocalDate weekStartDate);
 }
