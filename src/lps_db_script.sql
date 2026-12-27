@@ -140,7 +140,7 @@ CONSTRAINT fk_users_question_id
 		ON DELETE CASCADE -- If a question is deleted, its users are also deleted (optional)
 );
 
-CREATE TABLE weekly_task_goals (
+CREATE TABLE weekly_task_targets (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     goal_id BIGINT NOT NULL,
     week_number INT NOT NULL,
