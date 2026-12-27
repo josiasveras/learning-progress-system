@@ -6,8 +6,8 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "weekly_task_goals")
-public class WeeklyTaskGoal {
+@Table(name = "weekly_task_targets")
+public class WeeklyTaskTarget {
 
     @Id
     @Column(name = "id", nullable = false)
@@ -27,10 +27,10 @@ public class WeeklyTaskGoal {
     @Column(name = "week_number ", nullable = false)
     private Integer weekNumber;
 
-    public WeeklyTaskGoal() {
+    public WeeklyTaskTarget() {
     }
 
-    public WeeklyTaskGoal(Long id, Goal goal, LocalDate weekStartDate, Integer targetTasks) {
+    public WeeklyTaskTarget(Long id, Goal goal, LocalDate weekStartDate, Integer targetTasks) {
         this.id = id;
         this.goal = goal;
         this.weekStartDate = weekStartDate;
