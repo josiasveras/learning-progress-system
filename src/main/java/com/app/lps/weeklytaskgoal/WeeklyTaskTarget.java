@@ -4,6 +4,7 @@ import com.app.lps.goal.Goal;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "weekly_task_targets")
@@ -18,20 +19,22 @@ public class WeeklyTaskTarget {
     @JoinColumn(name = "goal_id", nullable = false)
     private Goal goal;
 
-    @Column(name = "week_start_date ", nullable = false)
+    @Column(name = "week_start_date", nullable = false)
     private LocalDate weekStartDate;
 
-    @Column(name = "target_tasks ", nullable = false)
+    @Column(name = "target_tasks", nullable = false)
     private Integer targetTasks;
 
-    @Column(name = "week_number ", nullable = false)
-    private Integer weekNumber;
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", insertable = false, updatable = false)
+    private LocalDateTime updatedAt;
 
     public WeeklyTaskTarget() {
     }
 
-    public WeeklyTaskTarget(Long id, Goal goal, LocalDate weekStartDate, Integer targetTasks) {
-        this.id = id;
+    public WeeklyTaskTarget(Goal goal, LocalDate weekStartDate, Integer targetTasks) {
         this.goal = goal;
         this.weekStartDate = weekStartDate;
         this.targetTasks = targetTasks;
@@ -65,11 +68,11 @@ public class WeeklyTaskTarget {
         this.targetTasks = targetTasks;
     }
 
-    public Integer getWeekNumber() {
-        return weekNumber;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setWeekNumber(Integer weekNumber) {
-        this.weekNumber = weekNumber;
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
     }
 }
