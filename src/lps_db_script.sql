@@ -143,7 +143,6 @@ CONSTRAINT fk_users_question_id
 CREATE TABLE weekly_task_targets (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     goal_id BIGINT NOT NULL,
-    week_number INT NOT NULL,
     week_start_date DATE NOT NULL,
     target_tasks INT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
