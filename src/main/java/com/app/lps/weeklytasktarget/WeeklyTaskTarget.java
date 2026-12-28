@@ -1,4 +1,4 @@
-package com.app.lps.weeklytaskgoal;
+package com.app.lps.weeklytasktarget;
 
 import com.app.lps.goal.Goal;
 import jakarta.persistence.*;
