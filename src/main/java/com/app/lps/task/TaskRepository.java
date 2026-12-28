@@ -56,9 +56,9 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             value = """
                     SELECT COUNT(task_completed_date) AS CompletedWeeklyTaskTarget
                     FROM tasks
-                    WHERE task_completed_date BETWEEN :weekStartDate AND :weekEndDate
+                    WHERE goal_id = :goalId AND task_completed_date BETWEEN :weekStartDate AND :weekEndDate
                     """,
             nativeQuery = true
     )
-    Long findCompletedWeeklyTaskTarget(@Param("weekStartDate") LocalDate weekStartDate, @Param("weekEndDate") LocalDate weekEndDate);
+    Long findCompletedWeeklyTaskTarget(@Param("goalId") Long goalId, @Param("weekStartDate") LocalDate weekStartDate, @Param("weekEndDate") LocalDate weekEndDate);
 }
