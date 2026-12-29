@@ -49,7 +49,7 @@ public class WeeklyTaskTargetService {
         }
 
         Goal goal = goalRepository.findById(goalId)
-                .orElseThrow(() -> new EntityNotFoundException("Goal not found with id: " + goalId));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal with ID " + goalId + " not found."));
 
         LocalDate weekStartDate = WeeklyWindow.normalizeToStartOfWeek(referenceDate);
 
@@ -67,7 +67,7 @@ public class WeeklyTaskTargetService {
 
     public WeeklyTaskTargetResponse getWeeklyTaskTargetByGoalIdAndWeekStartDate(Long goalId, LocalDate weekStartDate) {
         goalRepository.findById(goalId)
-                .orElseThrow(() -> new EntityNotFoundException("Goal not found with id: " + goalId));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal with ID " + goalId + " not found."));
 
         if (weekStartDate == null) {
             weekStartDate = LocalDate.now();
@@ -88,13 +88,12 @@ public class WeeklyTaskTargetService {
             long completedTasks,
             Long marginTasks,
             TargetSource source
-    ) {
-    }
+    ) { }
 
     @Transactional(readOnly = true)
     public WeeklyProgressSummary getWeeklyProgress(Long goalId, LocalDate referenceDate) {
         if (!goalRepository.existsById(goalId)) {
-            throw new EntityNotFoundException("Goal not found with id: " + goalId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal with ID " + goalId + " not found.");
         }
 
         LocalDate weekStartDate = WeeklyWindow.normalizeToStartOfWeek(referenceDate);
