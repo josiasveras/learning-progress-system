@@ -5,8 +5,10 @@ import com.app.lps.goal.Goal;
 import com.app.lps.goal.GoalRepository;
 import com.app.lps.task.TaskRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -61,6 +63,18 @@ public class WeeklyTaskTargetService {
                     weeklyTaskTargetRepository.save(created);
                     return toWeeklyTaskTargetResponse(created);
                 });
+    }
+
+    public WeeklyTaskTargetResponse getWeeklyTaskTargetByGoalIdAndWeekStartDate(Long goalId, LocalDate weekStartDate) {
+        if (weekStartDate == null) {
+            weekStartDate = LocalDate.now();
+        }
+
+        LocalDate normalizedWeekStartDate = WeeklyWindow.normalizeToStartOfWeek(weekStartDate);
+
+        return weeklyTaskTargetRepository.findByGoal_IdAndWeekStartDate(goalId, normalizedWeekStartDate)
+                .map(this::toWeeklyTaskTargetResponse)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "WeeklyTaskTarget with weekStartDate " + normalizedWeekStartDate + " not found."));
     }
 
     public record WeeklyProgressSummary(
