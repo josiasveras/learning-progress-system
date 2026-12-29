@@ -80,16 +80,6 @@ public class WeeklyTaskTargetService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "WeeklyTaskTarget with weekStartDate " + normalizedWeekStartDate + " not found."));
     }
 
-    public record WeeklyProgressSummary(
-            LocalDate weekStartDate,
-            int weekNumber,
-            int weekYear,
-            Integer targetTasks,
-            long completedTasks,
-            Long marginTasks,
-            TargetSource source
-    ) { }
-
     @Transactional(readOnly = true)
     public WeeklyProgressSummary getWeeklyProgress(Long goalId, LocalDate referenceDate) {
         if (!goalRepository.existsById(goalId)) {

@@ -26,4 +26,10 @@ public class WeeklyTaskTargetController {
         WeeklyTaskTargetResponse weeklyTaskTargetResponse = weeklyTaskTargetService.getWeeklyTaskTargetByGoalIdAndWeekStartDate(goalId, weekStartDate);
         return ResponseEntity.ok(weeklyTaskTargetResponse);
     }
+
+    @GetMapping("/v1/goals/{goalId}/weekly-task-target-progress")
+    public ResponseEntity<WeeklyProgressSummary> getWeeklyProgress(@PathVariable Long goalId, @RequestParam(required = false) LocalDate weekStartDate) {
+        WeeklyProgressSummary weeklyProgressSummary = weeklyTaskTargetService.getWeeklyProgress(goalId, weekStartDate);
+        return ResponseEntity.ok(weeklyProgressSummary);
+    }
 }
