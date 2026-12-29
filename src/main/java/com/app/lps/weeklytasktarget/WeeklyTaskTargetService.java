@@ -66,6 +66,9 @@ public class WeeklyTaskTargetService {
     }
 
     public WeeklyTaskTargetResponse getWeeklyTaskTargetByGoalIdAndWeekStartDate(Long goalId, LocalDate weekStartDate) {
+        goalRepository.findById(goalId)
+                .orElseThrow(() -> new EntityNotFoundException("Goal not found with id: " + goalId));
+
         if (weekStartDate == null) {
             weekStartDate = LocalDate.now();
         }
