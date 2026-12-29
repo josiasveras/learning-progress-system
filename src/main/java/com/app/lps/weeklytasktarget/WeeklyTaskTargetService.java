@@ -26,8 +26,22 @@ public class WeeklyTaskTargetService {
         this.taskRepository = taskRepository;
     }
 
+    private WeeklyTaskTargetResponse toWeeklyTaskTargetResponse(WeeklyTaskTarget weeklyTaskTarget) {
+        return new WeeklyTaskTargetResponse(
+                weeklyTaskTarget.getId(),
+                weeklyTaskTarget.getGoal().getId(),
+                weeklyTaskTarget.getWeekStartDate(),
+                weeklyTaskTarget.getTargetTasks(),
+                weeklyTaskTarget.getCreatedAt(),
+                weeklyTaskTarget.getUpdatedAt()
+        );
+    }
+
     @Transactional
-    public WeeklyTaskTarget upsertWeeklyTaskTarget(Long goalId, LocalDate referenceDate, int targetTasks) {
+    public WeeklyTaskTargetResponse upsertWeeklyTaskTarget(Long goalId, WeeklyTaskTargetRequest weeklyTaskTargetRequest) {
+        int targetTasks = weeklyTaskTargetRequest.targetTasks();
+        LocalDate referenceDate = weeklyTaskTargetRequest.weekStartDate();
+
         if (targetTasks <= 0) {
             throw new IllegalArgumentException("Target tasks must be greater than zero.");
         }
@@ -40,11 +54,12 @@ public class WeeklyTaskTargetService {
         return weeklyTaskTargetRepository.findByGoal_IdAndWeekStartDate(goalId, weekStartDate)
                 .map(existing -> {
                     existing.setTargetTasks(targetTasks);
-                    return existing;
+                    return toWeeklyTaskTargetResponse(existing);
                 })
                 .orElseGet(() -> {
                     WeeklyTaskTarget created = new WeeklyTaskTarget(goal, weekStartDate, targetTasks);
-                    return weeklyTaskTargetRepository.save(created);
+                    weeklyTaskTargetRepository.save(created);
+                    return toWeeklyTaskTargetResponse(created);
                 });
     }
 
