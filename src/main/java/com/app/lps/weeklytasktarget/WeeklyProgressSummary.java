@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 public record WeeklyProgressSummary(
         LocalDate weekStartDate,
+        LocalDate weekEndDate,
         int weekNumber,
         int weekYear,
         Integer targetTasks,

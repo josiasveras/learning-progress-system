@@ -86,15 +86,16 @@ public class WeeklyTaskTargetService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal with ID " + goalId + " not found.");
         }
 
-        LocalDate weekStartDate = WeeklyWindow.normalizeToStartOfWeek(referenceDate);
-        LocalDate exclusiveEndDate = weekStartDate.plusWeeks(1);
+        WeeklyWindow.WeeklyWindowRange windowRange = WeeklyWindow.of(referenceDate);
+        LocalDate weekStartDate = windowRange.startDate();
+        LocalDate inclusiveEndOfWeek = windowRange.inclusiveEndDate();
 
         ResolvedTarget resolved = resolveTarget(goalId, weekStartDate);
 
         long completedTasks = taskRepository.findCompletedWeeklyTaskTarget(
                 goalId,
                 weekStartDate,
-                exclusiveEndDate
+                inclusiveEndOfWeek
         );
 
         Integer targetTasks = resolved.target() != null
@@ -107,6 +108,7 @@ public class WeeklyTaskTargetService {
 
         return new WeeklyProgressSummary(
                 weekStartDate,
+                inclusiveEndOfWeek,
                 weekStartDate.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
                 weekStartDate.get(IsoFields.WEEK_BASED_YEAR),
                 targetTasks,
