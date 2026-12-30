@@ -4,16 +4,13 @@ import com.app.lps.enums.TargetSource;
 import com.app.lps.goal.Goal;
 import com.app.lps.goal.GoalRepository;
 import com.app.lps.task.TaskRepository;
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.IsoFields;
-import java.time.temporal.TemporalAdjusters;
 
 @Service
 public class WeeklyTaskTargetService {
@@ -69,10 +66,6 @@ public class WeeklyTaskTargetService {
         goalRepository.findById(goalId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal with ID " + goalId + " not found."));
 
-        if (weekStartDate == null) {
-            weekStartDate = LocalDate.now();
-        }
-
         LocalDate normalizedWeekStartDate = WeeklyWindow.normalizeToStartOfWeek(weekStartDate);
 
         return weeklyTaskTargetRepository.findByGoal_IdAndWeekStartDate(goalId, normalizedWeekStartDate)
@@ -126,13 +119,6 @@ public class WeeklyTaskTargetService {
                         .findTopByGoal_IdAndWeekStartDateLessThanOrderByWeekStartDateDesc(goalId, weekStartDate)
                         .map(ResolvedTarget::fallback)
                         .orElseGet(ResolvedTarget::defaultEmpty));
-    }
-
-    private LocalDate normalizeToStartOfWeek(LocalDate date) {
-        if (date == null) {
-            throw new IllegalArgumentException("Reference date cannot be null.");
-        }
-        return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
     private record ResolvedTarget(
