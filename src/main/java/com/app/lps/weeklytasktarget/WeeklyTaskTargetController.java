@@ -15,19 +15,19 @@ public class WeeklyTaskTargetController {
         this.weeklyTaskTargetService = weeklyTaskTargetService;
     }
 
-    @PutMapping("/v1/goals/{goalId}/weekly-task-target")
+    @PutMapping("/v1/goals/{goalId}/weekly-task-targets")
     public ResponseEntity<WeeklyTaskTargetResponse> updateWeeklyTaskTargetById(@PathVariable Long goalId, @RequestBody WeeklyTaskTargetRequest weeklyTaskTargetRequest) {
         WeeklyTaskTargetResponse weeklyTaskTargetResponse = weeklyTaskTargetService.upsertWeeklyTaskTarget(goalId, weeklyTaskTargetRequest);
         return ResponseEntity.ok(weeklyTaskTargetResponse);
     }
 
-    @GetMapping("/v1/goals/{goalId}/weekly-task-target")
+    @GetMapping("/v1/goals/{goalId}/weekly-task-targets")
     public ResponseEntity<WeeklyTaskTargetResponse> getWeeklyTaskTargetById(@PathVariable Long goalId, @RequestParam(required = false) LocalDate weekStartDate) {
         WeeklyTaskTargetResponse weeklyTaskTargetResponse = weeklyTaskTargetService.getWeeklyTaskTargetByGoalIdAndWeekStartDate(goalId, weekStartDate);
         return ResponseEntity.ok(weeklyTaskTargetResponse);
     }
 
-    @GetMapping("/v1/goals/{goalId}/weekly-task-target-progress")
+    @GetMapping("/v1/goals/{goalId}/weekly-task-targets/progress")
     public ResponseEntity<WeeklyProgressSummary> getWeeklyProgress(@PathVariable Long goalId, @RequestParam(required = false) LocalDate weekStartDate) {
         WeeklyProgressSummary weeklyProgressSummary = weeklyTaskTargetService.getWeeklyProgress(goalId, weekStartDate);
         return ResponseEntity.ok(weeklyProgressSummary);
