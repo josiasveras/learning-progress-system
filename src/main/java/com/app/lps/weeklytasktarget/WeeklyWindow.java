@@ -19,6 +19,9 @@ public final class WeeklyWindow {
     ) {}
 
     public static LocalDate normalizeToStartOfWeek(LocalDate date) {
+        if (date == null) {
+            date = LocalDate.now();
+        }
         return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
