@@ -81,14 +81,14 @@ public class WeeklyTaskTargetService {
 
         WeeklyWindow.WeeklyWindowRange windowRange = WeeklyWindow.of(referenceDate);
         LocalDate weekStartDate = windowRange.startDate();
-        LocalDate inclusiveEndOfWeek = windowRange.inclusiveEndDate();
+        LocalDate exclusiveEndDate = windowRange.exclusiveEndDate();
 
         ResolvedTarget resolved = resolveTarget(goalId, weekStartDate);
 
         long completedTasks = taskRepository.findCompletedWeeklyTaskTarget(
                 goalId,
                 weekStartDate,
-                inclusiveEndOfWeek
+                exclusiveEndDate
         );
 
         Integer targetTasks = resolved.target() != null
@@ -101,7 +101,7 @@ public class WeeklyTaskTargetService {
 
         return new WeeklyProgressSummary(
                 weekStartDate,
-                inclusiveEndOfWeek,
+                windowRange.inclusiveEndDate(),
                 weekStartDate.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
                 weekStartDate.get(IsoFields.WEEK_BASED_YEAR),
                 targetTasks,
