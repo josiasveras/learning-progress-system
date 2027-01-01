@@ -1,0 +1,140 @@
+package com.app.lps.weeklytasktarget;
+
+import com.app.lps.enums.TargetSource;
+import com.app.lps.goal.Goal;
+import com.app.lps.goal.GoalRepository;
+import com.app.lps.task.TaskRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDate;
+import java.time.temporal.IsoFields;
+
+@Service
+public class WeeklyTaskTargetService {
+
+    private final WeeklyTaskTargetRepository weeklyTaskTargetRepository;
+    private final GoalRepository goalRepository;
+    private final TaskRepository taskRepository;
+
+    public WeeklyTaskTargetService(WeeklyTaskTargetRepository weeklyTaskTargetRepository, GoalRepository goalRepository, TaskRepository taskRepository) {
+        this.weeklyTaskTargetRepository = weeklyTaskTargetRepository;
+        this.goalRepository = goalRepository;
+        this.taskRepository = taskRepository;
+    }
+
+    private WeeklyTaskTargetResponse toWeeklyTaskTargetResponse(WeeklyTaskTarget weeklyTaskTarget) {
+        return new WeeklyTaskTargetResponse(
+                weeklyTaskTarget.getId(),
+                weeklyTaskTarget.getGoal().getId(),
+                weeklyTaskTarget.getWeekStartDate(),
+                weeklyTaskTarget.getTargetTasks(),
+                weeklyTaskTarget.getCreatedAt(),
+                weeklyTaskTarget.getUpdatedAt()
+        );
+    }
+
+    @Transactional
+    public WeeklyTaskTargetResponse upsertWeeklyTaskTarget(Long goalId, WeeklyTaskTargetRequest weeklyTaskTargetRequest) {
+        int targetTasks = weeklyTaskTargetRequest.targetTasks();
+        LocalDate referenceDate = weeklyTaskTargetRequest.weekStartDate();
+
+        if (targetTasks <= 0) {
+            throw new IllegalArgumentException("Target tasks must be greater than zero.");
+        }
+
+        Goal goal = goalRepository.findById(goalId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal with ID " + goalId + " not found."));
+
+        LocalDate weekStartDate = WeeklyWindow.normalizeToStartOfWeek(referenceDate);
+
+        return weeklyTaskTargetRepository.findByGoal_IdAndWeekStartDate(goalId, weekStartDate)
+                .map(existing -> {
+                    existing.setTargetTasks(targetTasks);
+                    return toWeeklyTaskTargetResponse(existing);
+                })
+                .orElseGet(() -> {
+                    WeeklyTaskTarget created = new WeeklyTaskTarget(goal, weekStartDate, targetTasks);
+                    weeklyTaskTargetRepository.save(created);
+                    return toWeeklyTaskTargetResponse(created);
+                });
+    }
+
+    public WeeklyTaskTargetResponse getWeeklyTaskTargetByGoalIdAndWeekStartDate(Long goalId, LocalDate weekStartDate) {
+        goalRepository.findById(goalId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal with ID " + goalId + " not found."));
+
+        LocalDate normalizedWeekStartDate = WeeklyWindow.normalizeToStartOfWeek(weekStartDate);
+
+        return weeklyTaskTargetRepository.findByGoal_IdAndWeekStartDate(goalId, normalizedWeekStartDate)
+                .map(this::toWeeklyTaskTargetResponse)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "WeeklyTaskTarget with weekStartDate " + normalizedWeekStartDate + " not found."));
+    }
+
+    @Transactional(readOnly = true)
+    public WeeklyProgressSummary getWeeklyProgress(Long goalId, LocalDate referenceDate) {
+        if (!goalRepository.existsById(goalId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal with ID " + goalId + " not found.");
+        }
+
+        WeeklyWindow.WeeklyWindowRange windowRange = WeeklyWindow.of(referenceDate);
+        LocalDate weekStartDate = windowRange.startDate();
+        LocalDate exclusiveEndDate = windowRange.exclusiveEndDate();
+
+        ResolvedTarget resolved = resolveTarget(goalId, weekStartDate);
+
+        long completedTasks = taskRepository.findCompletedWeeklyTaskTarget(
+                goalId,
+                weekStartDate,
+                exclusiveEndDate
+        );
+
+        Integer targetTasks = resolved.target() != null
+                ? resolved.target().getTargetTasks()
+                : null;
+
+        Long marginTasks = targetTasks != null
+                ? targetTasks - completedTasks
+                : null;
+
+        return new WeeklyProgressSummary(
+                weekStartDate,
+                windowRange.inclusiveEndDate(),
+                weekStartDate.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
+                weekStartDate.get(IsoFields.WEEK_BASED_YEAR),
+                targetTasks,
+                completedTasks,
+                marginTasks,
+                resolved.source()
+        );
+    }
+
+    private ResolvedTarget resolveTarget(Long goalId, LocalDate weekStartDate) {
+        return weeklyTaskTargetRepository
+                .findByGoal_IdAndWeekStartDate(goalId, weekStartDate)
+                .map(ResolvedTarget::exact)
+                .orElseGet(() -> weeklyTaskTargetRepository
+                        .findTopByGoal_IdAndWeekStartDateLessThanOrderByWeekStartDateDesc(goalId, weekStartDate)
+                        .map(ResolvedTarget::fallback)
+                        .orElseGet(ResolvedTarget::defaultEmpty));
+    }
+
+    private record ResolvedTarget(
+            WeeklyTaskTarget target,
+            TargetSource source
+    ) {
+        static ResolvedTarget exact(WeeklyTaskTarget target) {
+            return new ResolvedTarget(target, TargetSource.GOAL_WEEKLY_TARGET);
+        }
+
+        static ResolvedTarget fallback(WeeklyTaskTarget target) {
+            return new ResolvedTarget(target, TargetSource.FALLBACK);
+        }
+
+        static ResolvedTarget defaultEmpty() {
+            return new ResolvedTarget(null, TargetSource.DEFAULT);
+        }
+    }
+}

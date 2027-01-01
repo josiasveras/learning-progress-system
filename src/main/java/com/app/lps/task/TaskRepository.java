@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
+
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Long> {
     @Query(
@@ -49,4 +51,17 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             nativeQuery = true
     )
     TaskPaceProjection findRequiredPaceMetricsByGoalId(@Param("goalId") Long goalId);
+
+    @Query(
+            value = """
+                    SELECT COUNT(task_completed_date) AS CompletedWeeklyTaskTarget
+                    FROM tasks
+                    WHERE goal_id = :goalId
+                      AND task_status = 'COMPLETED'
+                      AND task_completed_date >= :inclusiveStartDate
+                      AND task_completed_date < :exclusiveEndDate
+                    """,
+            nativeQuery = true
+    )
+    Long findCompletedWeeklyTaskTarget(@Param("goalId") Long goalId, @Param("inclusiveStartDate") LocalDate inclusiveStartDate, @Param("exclusiveEndDate") LocalDate exclusiveEndDate);
 }
