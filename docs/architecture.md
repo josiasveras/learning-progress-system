@@ -1,7 +1,7 @@
 ## Learning Progress System (LPS)
 
-Versão: 1.0  
-Data: Setembro de 2026  
+Versão: 1.0.x.0 
+Data: janeiro de 2027  
 Status: Projeto inicial  
 Tipo: Sistema de gerenciamento e acompanhamento de aprendizagem
 
@@ -368,6 +368,8 @@ USER
 │     │      │  
 │     │      └── STUDY_SESSION  
 │     │  
+│     ├── WEEKLY_TASK_TARGET  
+│     │  
 │     └── GOAL_METRIC  
 │  
 └── QUESTION  
@@ -442,7 +444,20 @@ notes
 
 ---
 
-## 12.5 Question
+## 12.5 WeeklyTaskTarget
+
+WeeklyTaskTarget
+----------------  
+id  
+goalId  
+weekStartDate  
+targetTasks  
+createdAt  
+updatedAt
+
+---
+
+## 12.6 Question
 
 Question
 ----------------  
@@ -456,7 +471,7 @@ createdAt
 
 ---
 
-## 12.6 IREAnalysis
+## 12.7 IREAnalysis
 
 IREAnalysis
 ----------------  
@@ -590,7 +605,22 @@ progresso realizado
 
 ## RF09 — Gerenciar metas semanais
 
-O sistema deverá permitir definir metas semanais e acompanhar o resultado.
+O sistema deverá permitir definir e consultar metas semanais por objetivo.
+
+A meta semanal deverá estar associada ao objetivo e à semana iniciada na segunda-feira.
+
+O sistema deverá calcular:
+
+- tarefas planejadas na semana;
+
+- tarefas concluídas na semana;
+
+- margem da semana;
+
+margem =  
+meta semanal - tarefas concluídas
+
+Quando não existir uma meta específica para a semana, o sistema poderá utilizar a meta semanal anterior.
 
 ---
 
@@ -728,6 +758,13 @@ com.app.lps
 │   ├── StudySessionService  
 │   └── StudySessionRepository  
 │  
+├── weeklytasktarget  
+│   ├── WeeklyTaskTarget  
+│   ├── WeeklyProgressSummary  
+│   ├── WeeklyTaskTargetController  
+│   ├── WeeklyTaskTargetService  
+│   └── WeeklyTaskTargetRepository  
+│  
 ├── question  
 │   ├── Question  
 │   ├── QuestionController  
@@ -747,30 +784,35 @@ com.app.lps
 
 ## Goals
 
-POST /goals  
-GET /goals  
-GET /goals/{id}  
-PUT /goals/{id}  
-DELETE /goals/{id}
+POST /lps/api/v1/goals  
+GET /lps/api/v1/goals  
+GET /lps/api/v1/goals/{id}  
+PUT /lps/api/v1/goals/{id}  
+PATCH /lps/api/v1/goals/{id}  
+DELETE /lps/api/v1/goals/{id}
 
 ## Tasks
 
-POST /tasks  
-GET /tasks  
-GET /tasks/{id}  
-PUT /tasks/{id}  
-DELETE /tasks/{id}  
-PATCH /tasks/{id}/complete
+POST /lps/api/v1/tasks  
+GET /lps/api/v1/tasks  
+GET /lps/api/v1/tasks/{id}  
+PUT /lps/api/v1/tasks/{id}  
+PATCH /lps/api/v1/tasks/{id}
+PATCH lps/api/v1/tasks/{id}/complete
+DELETE /lps/api/v1/tasks/{id}
 
 ## Study Sessions
 
-POST /study-sessions  
-GET /study-sessions  
-GET /study-sessions/{id}
+POST /lps/api/v1/study-sessions  
+GET /lps/api/v1/study-sessions  
+GET /lps/api/v1/study-sessions/{id}  
+PATCH /lps/api/v1/study-sessions/{id}  
+DELETE /lps/api/v1/study-sessions/{id}
 
 ## Metrics
 
-GET /metrics/progress  
+GET /lps/api/v1/goals/{goalId}/metrics/progress  
+GET /lps/api/v1/goals/{goalId}/metrics/pace
 GET /metrics/rate  
 GET /metrics/forecast  
 GET /metrics/weekly  
@@ -786,6 +828,12 @@ GET /questions/{id}
 
 POST /questions/{id}/ire  
 GET /questions/{id}/ire
+
+## Weekly Task Targets
+
+PUT /lps/api/v1/goals/{goalId}/weekly-task-targets  
+GET /lps/api/v1/goals/{goalId}/weekly-task-targets  
+GET /lps/api/v1/goals/{goalId}/weekly-task-targets/progress
 
 ---
 
@@ -817,7 +865,24 @@ Diferença entre progresso planejado e realizado.
 
 ---
 
-## 19.5 Compreensão
+## 19.5 Meta semanal
+
+Quantidade de tarefas planejadas para uma semana.
+
+Também poderá ser utilizada uma meta semanal anterior como referência quando não houver uma meta definida para a semana atual.
+
+---
+
+## 19.6 Margem semanal
+
+Diferença entre a quantidade de tarefas planejada na semana e a quantidade concluída.
+
+margem semanal =  
+meta semanal - tarefas concluídas
+
+---
+
+## 19.7 Compreensão
 
 Média das avaliações de compreensão registradas.
 
@@ -950,7 +1015,11 @@ Implementar:
 
 - margem;
 
-- metas semanais.
+- metas semanais;
+
+- progresso semanal;
+
+- margem semanal.
 
 
 ---
@@ -1084,9 +1153,11 @@ O projeto será considerado funcional quando o usuário conseguir:
 
 10. acompanhar sua margem;
 
-11. registrar indicadores de aprendizagem;
+11. acompanhar sua meta semanal;
 
-12. analisar seu histórico.
+12. registrar indicadores de aprendizagem;
+
+13. analisar seu histórico.
 
 
 ---
@@ -1184,13 +1255,13 @@ Goal
 
 Com apenas:
 
-POST /goals  
-POST /tasks  
-GET  /tasks  
-PATCH /tasks/{id}/complete  
-POST /study-sessions  
-GET  /metrics/progress  
-GET  /metrics/rate
+POST /lps/api/v1/goals  
+POST /lps/api/v1/tasks  
+GET /lps/api/v1/tasks  
+PATCH /lps/api/v1/tasks/{id}  
+POST /lps/api/v1/study-sessions  
+GET /lps/api/v1/goals/{goalId}/metrics/progress  
+GET /lps/api/v1/goals/{goalId}/metrics/pace
 
 Isso permite construir uma primeira versão funcional sem tentar implementar todo o sistema de uma vez.
 
